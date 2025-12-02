@@ -1,0 +1,24 @@
+* Receiving Copper Rust items from stripping copper blocks
+> This is handled through the use of advancements. Which detect if a player right clicks on a rusted copper block with an axe. 
+Also uses a function that limits the player to receive the reward for doing so once per tick. This is to fix issues that arise from being rewarded for stripping the wax off of a copper block, but not the rust itself.
+
+* Custom Crafting Recipes
+> The Copper Rust Powder item is actually a bat spawn egg when it's not being held by the player, but changes to be an item frame when it is being held, unless the player is using a crafting table. So all the recipes that have Copper Rust Powder just use a bat spawn egg for the code. And likewise, Copper Rust Nuggets are just Zombie Horse Spawn Eggs. These spawn eggs cannot actually be used to spawn anything however. Because the "entity_data" component on them is set to "player". Which makes it impossible for them to actually spawn any entities, and it also doesn't use the item when trying and subsequently failing.
+
+* Detecting if the player is using a crafting table.
+> Every players current rotation is stored into a scoreboard every tick. And another scoreboard keeps track of if a player interacts with a crafting table via the use of statistics. When a player does interact with a crafting table, they're exact rotation at the time of the first interaction is stored into a third scoreboard, which is NOT updated constantly. If ever the "live" scoreboard is no longer equal to the "static" scoreboard. Then that means the player is no longer using a crafting table.
+
+* Swapping the underlying item when they're being held by a player, and vice versa.
+> First, the datapack checks to see if the player has any custom items currently as item frames in they're inventory. If they do, then a brute force check is performed on every inventory, hotbar, personal crafting grid, and cursor slot. When it finds the slot with the custom item frame, it uses an item modifier to turn it into a bat spawn egg whilst maintaining its essential components. Then, it checks if the player is currently holding a custom bat spawn egg. And changes it into a custom item frame if they are. _This does mean that every single tick that a player is holding a Copper Rust Powder, it is constantly switching between being an item frame, and a bat spawn egg. (Schrodinger's Custom Item!)_
+
+* Rusting Normal Blocks
+> The custom item frame contains data that causes the placed item frame to be invisible, un-interactable, and have a tag. Then, every tick the pack performs a function as every entity meeting those exact conditions. The item frame then spawns a marker entity inside of the block it was placed on, and then deletes itself. If the marker entity isn't inside of a block that can have rust applied to it, then it runs a function to refund the Copper Rust Powder. But if the marker entity is inside of a rust-able block. Then it runs a function to apply a tag to itself that matches the state of rust of the block it's inside. `Unrusted, Exposed, Weathered, Unrusted Waxed, Exposed Waxed, Weathered Waxed` And then tags for what block type. `Copper Block, Chiseled Copper, Copper Grate, Cut Copper Block, Cut Copper Stairs, ETC...` And then a third tag for relevant block states. It then runs a series of Macro functions that fill in differently depending on what tags the marker entity has when running the command. Finally, it uses setblock at its exact location, and deletes itself.
+
+* Rusting Door Blocks
+> Copper Doors are handled a little bit differently due to being two blocks. It uses an entirely separate series of Macro Commands to every other block. _(Which all use the same series of commands)_ The setblock command is performed using the "strict" suffix.
+
+* Rusting Copper Golem Statues
+> Copper Golem Statues cannot have item frames placed on them, which is the sole method of right-click detection for every other block. So instead, when the player is holding Copper Rust Powder, and sneaking. A raycast is performed to detect if the player is looking at a Copper Golem Statue, and encase all such statues in an interaction entity that summons a marker entity when rightclicked with Copper Rust Powder. The interaction entity deletes itself when it's either, not being looked at, or has existed for a few ticks.
+
+* Rusting Copper Chests
+> Despite my best efforts, I was unable to find a way to do this. If anyone reading this is able to solve this problem. Please do contact me._(I don't have any reward/bounty to offer or anything along those lines, just appreciation.)_
