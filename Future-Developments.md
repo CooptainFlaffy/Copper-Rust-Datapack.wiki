@@ -5,3 +5,6 @@
 
 ***
 * Introduce options for the rusting of Copper Golem Statues in the Performance Menu
+
+***
+* Resize the hitbox for encasing interaction entities for Copper Golem Statues.
